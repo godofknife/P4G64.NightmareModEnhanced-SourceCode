@@ -241,7 +241,7 @@ static unsafe class BossRules
     public static bool IsBossBattle()
     {
         int f = EncounterFlags();
-        return f > 0 && (f & 0x8000) == 0 && (f & 0x0622) != 0;
+        return f > 0 && (f & 0x8000) == 0 && (f & 0x0222) != 0;
     }
 
     static uint Ailment(ushort skill, nint atk, nint tgt, uint flags)
