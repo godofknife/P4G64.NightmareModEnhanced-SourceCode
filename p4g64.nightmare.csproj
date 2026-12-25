@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>p4g64.NightmareMod</AssemblyName>
+    <RootNamespace>p4g64.nightmare</RootNamespace>
+    <OutputPath>bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DebugType>none</DebugType>
+    <!-- RELOADEDIIMODS is set by Reloaded-II, change these if your folders are different -->
+    <Mods>$(RELOADEDIIMODS)</Mods>
+    <Mods Condition="'$(Mods)' == ''">C:\Reloaded\Mods</Mods>
+    <Loader>$(Mods)\..\Loader\X64</Loader>
+    <Inaba>$(Mods)\p4gpc.inaba3.0.4</Inaba>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Reloaded.Mod.Interfaces" HintPath="$(Loader)\Reloaded.Mod.Interfaces.dll" Private="false" />
+    <Reference Include="Reloaded.Hooks.Definitions" HintPath="$(Mods)\reloaded.sharedlib.hooks\x64\Reloaded.Hooks.Definitions.dll" Private="false" />
+    <Reference Include="Reloaded.Hooks.ReloadedII.Interfaces" HintPath="$(Mods)\reloaded.sharedlib.hooks\x64\Reloaded.Hooks.ReloadedII.Interfaces.dll" Private="false" />
+    <Reference Include="Reloaded.Memory.SigScan.ReloadedII.Interfaces" HintPath="$(Inaba)\Reloaded.Memory.SigScan.ReloadedII.Interfaces.dll" Private="false" />
+    <Reference Include="Reloaded.Memory.Sigscan.Definitions" HintPath="$(Inaba)\Reloaded.Memory.Sigscan.Definitions.dll" Private="false" />
+    <!-- these three have to be in the mod folder or the Configure Mod button is greyed out -->
+    <Reference Include="CriFs.V2.Hook.Interfaces" HintPath="$(Mods)\crifs.v2.hook\x64\CriFs.V2.Hook.Interfaces.dll" Private="true" />
+    <Reference Include="CriFsV2Lib.Definitions" HintPath="$(Mods)\crifs.v2.hook\x64\CriFsV2Lib.Definitions.dll" Private="true" />
+    <Reference Include="FileEmulationFramework.Interfaces" HintPath="$(Mods)\reloaded.universal.fileemulationframework\FileEmulationFramework.Interfaces.dll" Private="true" />
+  </ItemGroup>
+</Project>
