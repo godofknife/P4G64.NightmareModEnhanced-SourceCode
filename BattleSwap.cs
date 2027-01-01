@@ -348,7 +348,7 @@ static unsafe class BattleSwap
         try
         {
             nint g = BossRules.CurrentG();
-            bool press = _latch; _latch = false;
+            bool wheel = BatonPass.AtCommandWheel(g), press = _latch && wheel; _latch = false;
             if (_pending != 0)
             {
                 if (ctx == _pending) { WaitModel(ctx); return 1; }
@@ -361,7 +361,7 @@ static unsafe class BattleSwap
             }
             nint u = Unit(ctx);
             // hint row "SWAP MEMBER" (drawn by BatonPass.DrawHint): a party member other than the MC, with a reserve
-            if (g != 0 && Ready && u != 0 && *(byte*)(u + 0xA2) == 0 && *(ushort*)(u + 0xA4) != 1)
+            if (wheel && Ready && u != 0 && *(byte*)(u + 0xA2) == 0 && *(ushort*)(u + 0xA4) != 1)
             {
                 if (Environment.TickCount64 - _hintCheck > 250) { _hintCheck = Environment.TickCount64; Reserves(g, _hintList); }
                 if (_hintList.Count > 0) HintTick = Environment.TickCount64;

@@ -377,6 +377,15 @@ static unsafe class BatonPass
     internal static long LastCommandTick;
     internal static nint LastCommandCtx;
 
+    // True while the command wheel itself is the open battle menu. COMMAND also updates under the Persona, skill
+    // and item menus. Same check as the game's 0x1400E3180: menu stack top [c+0x130] == root entry c+0x140.
+    internal static bool AtCommandWheel(nint g)
+    {
+        nint msg = g == 0 ? 0 : *(nint*)(g + 0x14E8);
+        nint c = msg == 0 ? 0 : *(nint*)(msg + 0x48);
+        return c != 0 && *(nint*)(c + 0x130) == c + 0x140;
+    }
+
     static nint Command(nint ctx)
     {
         LastCommandTick = Environment.TickCount64; LastCommandCtx = ctx;
@@ -395,8 +404,8 @@ static unsafe class BatonPass
                 if (_focusStep == 1) CamTask(ctx, 0x28);
                 else if (_focusStep >= FocusBackAt) { CamTask(ctx, 0x21); _focus = 0; }
             }
-            bool press = Pressed();
             nint g = _battle;
+            bool wheel = AtCommandWheel(g), press = Pressed() && wheel;
             if (_chooser != 0)
             {
                 if (ctx != _chooser || g == 0) { _chooser = 0; _cands.Clear(); }
@@ -407,7 +416,7 @@ static unsafe class BatonPass
             {
                 _hintTick = Environment.TickCount64;
                 _hintAvail = false;
-                if (*(byte*)(ctx + 0x30) > 0 && *(nint*)(g + 0x3F8) == 0) { Allies(g, ctx, _hintCands); _hintAvail = _hintCands.Count > 0; }
+                if (wheel && *(byte*)(ctx + 0x30) > 0 && *(nint*)(g + 0x3F8) == 0) { Allies(g, ctx, _hintCands); _hintAvail = _hintCands.Count > 0; }
             }
             if (g != 0 && Side(ctx) == 0)
             {
