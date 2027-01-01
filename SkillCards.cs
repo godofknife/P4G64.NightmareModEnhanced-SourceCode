@@ -10,15 +10,17 @@ static unsafe class SkillCards
 {
     [Function(CallingConventions.Microsoft)] public delegate int IntFn(int a);
     [Function(CallingConventions.Microsoft)] public delegate int Int2Fn(int a, int b);
+    [Function(CallingConventions.Microsoft)] public delegate int CanEquipFn(short id, short member, int slot);
     [Function(CallingConventions.Microsoft)] public delegate nint RegFn(int id);
     [Function(CallingConventions.Microsoft)] public delegate void BuyFn(nint list, int tab);
     [Function(CallingConventions.Microsoft)] public delegate nint TabFn(nint outBuf, int tab);
 
     static IHook<IntFn>? _index, _count, _isReg;
     static IHook<Int2Fn>? _id;
+    static IHook<CanEquipFn>? _canEquip;
     static IHook<RegFn>? _reg;
     static IHook<BuyFn>? _buy;
-    static IAsmHook? _helpHook;
+    static IAsmHook? _helpHook, _equipHook;
     static ushort* _helpIdx;                  // per item id: help msg index for extra cards, 0xFFFF = keep the game's
     static TabFn? _tabChars;
     static nint* _tbl, _elem, _counts, _money, _newFlags;
@@ -68,6 +70,23 @@ static unsafe class SkillCards
                 "mov ecx, r9d",
                 "nmCardHelpDone:",
             }, a, Reloaded.Hooks.Definitions.Enums.AsmHookBehaviour.ExecuteFirst).Activate());
+        // Extra cards in 0x990..0x9E3 sit inside the extended weapon range (0x900..0x9FF); GetEquipSlot (0x14019F280)
+        // defaults to 0 (Weapon) for category 6, so owned cards appeared in Teddie's (and others') Weapon equip list.
+        Mod.Scan("48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 0F BF D9 41 8B F8 48 8D 0D ?? ?? ?? ?? 0F B7 F2",
+            "CanEquipItem (cards)", a => _canEquip = h.CreateHook<CanEquipFn>(CanEquip, a).Activate());
+        Mod.Scan("48 8B 05 ?? ?? ?? ?? 48 6B CF 44 8B 4C 01 30 44 0F A3 E1 73 47 0F B7 CB E8",
+            "EquipListCheck (cards)", a => _equipHook = h.CreateAsmHook(new[]
+            {
+                "use64",
+                "cmp dword [rcx + rax], 6",
+                "je nmEqCard",
+                "mov ecx, [rcx + rax + 0x30]",
+                "bt ecx, r12d",
+                "jmp nmEqDone",
+                "nmEqCard:",
+                "clc",
+                "nmEqDone:",
+            }, a + 11, Reloaded.Hooks.Definitions.Enums.AsmHookBehaviour.DoNotExecuteOriginal).Activate());
     }
 
     // (Re)build the extra card list from the live item table. Same order as (by id).
@@ -153,6 +172,7 @@ static unsafe class SkillCards
         return _id!.OriginalFunction(tab, 0);
     }
 
+    static int CanEquip(short id, short member, int slot) => K(id) >= 0 ? 0 : _canEquip!.OriginalFunction(id, member, slot);
     static nint Register(int id) => K(id) >= 0 ? 1 : _reg!.OriginalFunction(id);
     static int IsRegistered(int id) => K(id) >= 0 ? 1 : _isReg!.OriginalFunction(id);
 

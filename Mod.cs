@@ -29,7 +29,7 @@ public class Mod : IMod
             loader.GetController<IReloadedHooks>().TryGetTarget(out var hooks);
             loader.GetController<IStartupScanner>().TryGetTarget(out var scanner);
             if (hooks == null || scanner == null) { Error("reloaded.sharedlib.hooks or Reloaded.Memory.SigScan missing, nothing patched."); return; }
-            Hooks = hooks; _scanner = scanner;
+            Hooks = new SafeHooks(hooks); _scanner = scanner;
             Cfg = Settings.Load(Path.Combine(ModDir, "NightmareSettings.json"));
 
             var active = loader.GetActiveMods().Select(m => m.Generic.ModId).ToHashSet(StringComparer.OrdinalIgnoreCase);
